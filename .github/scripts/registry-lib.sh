@@ -24,7 +24,7 @@
 
 # The production public repo. A literal here, not only in GitHub settings, so a wrong variable can't point a
 # practice run at it (or a real run away from it).
-REGISTRY_PRODUCTION_REPO="public.ecr.aws/aws-secrets-manager/secrets-store-csi-driver-provider-aws"
+REGISTRY_PRODUCTION_REPO="public.ecr.aws/ALIAS_TBD/ascp-forktest"
 # A path part, by Docker's rule (the same as resolve-integ-image.sh): lowercase letters and digits, joined by ".",
 # "_", "__" or one or more "-".
 REGISTRY_PART='[a-z0-9]+((\.|_|__|-+)[a-z0-9]+)*'
