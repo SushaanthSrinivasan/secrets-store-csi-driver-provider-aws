@@ -29,7 +29,7 @@
 
 set -euo pipefail
 
-readonly PUBLIC_REPO="public.ecr.aws/ALIAS_TBD/ascp-forktest"
+readonly PUBLIC_REPO="public.ecr.aws/f0o0b4v0/ascp-forktest"
 # Fixed, not $GITHUB_REPOSITORY, so a run on a fork checks the same tags as one on this repo.
 readonly GITHUB_URL="https://github.com/SushaanthSrinivasan/secrets-store-csi-driver-provider-aws"
 readonly VERSION_RE='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
