@@ -1,7 +1,7 @@
 image:
-  repository: public.ecr.aws/aws-secrets-manager/secrets-store-csi-driver-provider-aws
+  repository: public.ecr.aws/ALIAS_TBD/ascp-forktest
   pullPolicy: IfNotPresent
-  tag: 3.2.0
+  tag: 3.2.1
 
 awsRegion: ""
 nameOverride: ""

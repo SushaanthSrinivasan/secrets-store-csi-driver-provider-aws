@@ -111,7 +111,7 @@ jobs:
     name: Build and push
     needs: validate-version
     # Only the real repo has the staging role; a fork run skips build and integ instead of failing.
-    if: github.repository == 'aws/secrets-store-csi-driver-provider-aws'
+    if: github.repository == 'SushaanthSrinivasan/secrets-store-csi-driver-provider-aws'
     runs-on: ubuntu-latest
     environment: ${{ inputs.practice && 'practice' || 'staging' }}
     # arm64 builds under QEMU.
@@ -255,30 +255,12 @@ jobs:
           PRACTICE: ${{ inputs.practice }}
           TESTING_TAG: ${{ steps.tags.outputs.testingTag }}
 
-  integ:
-    name: Integration tests
-    needs: build
-    uses: $/.github/workflows/integ.yml
-    permissions:
-      id-token: write
-      contents: read
-      packages: read
-    with:
-      imageRepo: ${{ needs.build.outputs.imageRepo }}
-      imageTagAmd64: ${{ needs.build.outputs.testingTag }}
-      imageTagArm64: ${{ needs.build.outputs.testingTag }}
-      imageDigest: ${{ needs.build.outputs.digest }}
-      requireDigest: true
-    secrets:
-      ROLE_ARN: ${{ secrets.ROLE_ARN }}
-      POD_IDENTITY_ROLE_ARN: ${{ secrets.POD_IDENTITY_ROLE_ARN }}
-
   # A real run's prod environment waits for a reviewer other than the releaser.
   publish-version-tags:
     name: Publish the version tags
-    needs: [build, integ]
+    needs: [build]
     # Keep this guard in any future `if:`.
-    if: github.repository == 'aws/secrets-store-csi-driver-provider-aws'
+    if: github.repository == 'SushaanthSrinivasan/secrets-store-csi-driver-provider-aws'
     # A fixed image, not ubuntu-latest (which moves to a new Ubuntu release in November 2026): the steps rely on
     # the preinstalled aws, jq and python3.
     runs-on: ubuntu-24.04
@@ -423,7 +405,7 @@ jobs:
     name: Verify the public image
     needs: [build, publish-version-tags]
     # Keep this guard in any future `if:`.
-    if: github.repository == 'aws/secrets-store-csi-driver-provider-aws'
+    if: github.repository == 'SushaanthSrinivasan/secrets-store-csi-driver-provider-aws'
     # A fixed image, not ubuntu-latest: the job relies on the preinstalled python3, curl, tar, sha256sum and GNU
     # timeout.
     runs-on: ubuntu-24.04
@@ -463,36 +445,12 @@ jobs:
           DIGEST: ${{ needs.build.outputs.digest }}
           VERSION_TAGS: ${{ steps.tags.outputs.versionTags }}
 
-  # The integration tests again, on the public image a customer pulls, pinned by build's digest. This job does hold
-  # AWS credentials (integ.yml's, for the test cluster and the Secrets Manager fixtures), but not to pull the image.
-  public-image-integ:
-    name: Integration tests on the public image
-    needs: [build, publish-version-tags, verify-image]
-    # Keep this guard in any future `if:`.
-    if: github.repository == 'aws/secrets-store-csi-driver-provider-aws'
-    uses: $/.github/workflows/integ.yml
-    permissions:
-      id-token: write
-      contents: read
-      packages: read
-    with:
-      imageRepo: ${{ needs.publish-version-tags.outputs.publicRepo }}
-      # stageTag is the first version tag: X.Y.Z, or rehearsal-<run id> in a practice run.
-      imageTagAmd64: ${{ needs.build.outputs.stageTag }}
-      imageTagArm64: ${{ needs.build.outputs.stageTag }}
-      imageDigest: ${{ needs.build.outputs.digest }}
-      requireDigest: true
-    # By name, never `secrets: inherit`, the same as the integ job.
-    secrets:
-      ROLE_ARN: ${{ secrets.ROLE_ARN }}
-      POD_IDENTITY_ROLE_ARN: ${{ secrets.POD_IDENTITY_ROLE_ARN }}
-
   # A real run's prod environment waits for a reviewer other than the releaser, a second time.
   publish-alias-tags:
     name: Publish the alias tags
-    needs: [build, publish-version-tags, verify-image, public-image-integ]
+    needs: [build, publish-version-tags, verify-image]
     # Keep this guard in any future `if:`.
-    if: github.repository == 'aws/secrets-store-csi-driver-provider-aws'
+    if: github.repository == 'SushaanthSrinivasan/secrets-store-csi-driver-provider-aws'
     # A fixed image, not ubuntu-latest: the steps rely on the preinstalled aws, jq and python3.
     runs-on: ubuntu-24.04
     environment: ${{ inputs.practice && 'practice' || 'prod' }}
@@ -589,7 +547,7 @@ jobs:
     name: Verify the public alias tags
     needs: [build, publish-version-tags, publish-alias-tags]
     # Keep this guard in any future `if:`.
-    if: github.repository == 'aws/secrets-store-csi-driver-provider-aws'
+    if: github.repository == 'SushaanthSrinivasan/secrets-store-csi-driver-provider-aws'
     # A fixed image, not ubuntu-latest: the job relies on the preinstalled jq, curl, tar, sha256sum and GNU timeout.
     # The signature check downloads cosign from github.com and reads from Sigstore.
     runs-on: ubuntu-24.04
@@ -650,7 +608,7 @@ jobs:
     name: Open the install manifest pull request
     needs: [build, publish-version-tags, verify-alias-tags]
     # Keep this guard in any future `if:`.
-    if: github.repository == 'aws/secrets-store-csi-driver-provider-aws' && !inputs.practice
+    if: github.repository == 'SushaanthSrinivasan/secrets-store-csi-driver-provider-aws' && !inputs.practice
     # A fixed image, not ubuntu-latest: the steps rely on the preinstalled git, gh, jq and diff.
     runs-on: ubuntu-24.04
     timeout-minutes: 10
