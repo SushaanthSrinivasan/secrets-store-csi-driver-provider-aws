@@ -74,6 +74,7 @@ func createSocket(endpoint string) (net.Listener, error) {
 func main() {
 
 	klog.Infof("Starting %s version %s", server.ProviderName, server.Version)
+	klog.Infof("ascp-forktest marker: built from the fork test release")
 	klog.Infof("This provider requires tokenRequests to be configured in the CSIDriver spec (audiences: sts.amazonaws.com, pods.eks.amazonaws.com)")
 
 	flag.Parse() // Parse command line flags
