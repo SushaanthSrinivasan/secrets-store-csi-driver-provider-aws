@@ -75,6 +75,7 @@ func main() {
 
 	klog.Infof("Starting %s version %s", server.ProviderName, server.Version)
 	klog.Infof("ascp-forktest marker: built from the fork test release")
+	klog.Infof("ascp-forktest marker: 3.2.2 missed patch included")
 	klog.Infof("This provider requires tokenRequests to be configured in the CSIDriver spec (audiences: sts.amazonaws.com, pods.eks.amazonaws.com)")
 
 	flag.Parse() // Parse command line flags
