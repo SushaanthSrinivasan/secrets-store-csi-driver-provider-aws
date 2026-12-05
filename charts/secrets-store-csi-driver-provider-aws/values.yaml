@@ -1,5 +1,5 @@
 image:
-  repository: public.ecr.aws/ALIAS_TBD/ascp-forktest
+  repository: public.ecr.aws/f0o0b4v0/ascp-forktest
   pullPolicy: IfNotPresent
   tag: 3.2.1
 
