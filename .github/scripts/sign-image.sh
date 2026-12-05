@@ -47,8 +47,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/registry-lib.sh"
 
 readonly PUBLIC_REGISTRY=public.ecr.aws
 readonly PUBLIC_REGION=us-east-1 # where ECR Public's auth is
-readonly RELEASE_WORKFLOW=aws/secrets-store-csi-driver-provider-aws/.github/workflows/release.yml
-readonly WORKFLOW_REF_RE='^aws/secrets-store-csi-driver-provider-aws/\.github/workflows/release\.yml@refs/heads/[A-Za-z0-9._/-]+$'
+readonly RELEASE_WORKFLOW=SushaanthSrinivasan/secrets-store-csi-driver-provider-aws/.github/workflows/release.yml
+readonly WORKFLOW_REF_RE='^SushaanthSrinivasan/secrets-store-csi-driver-provider-aws/\.github/workflows/release\.yml@refs/heads/[A-Za-z0-9._/-]+$'
 readonly OIDC_ISSUER=https://token.actions.githubusercontent.com
 # The AWS credential, profile and role variables verify refuses to run with.
 readonly CREDENTIAL_VARS="AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_PROFILE
