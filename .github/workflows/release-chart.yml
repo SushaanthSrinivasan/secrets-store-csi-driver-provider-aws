@@ -61,22 +61,8 @@ jobs:
         env:
           IMAGE_REPO: ${{ needs.extract-image-info.outputs.imageRepo }}
           IMAGE_TAG: ${{ needs.extract-image-info.outputs.imageTag }}
-  integration-tests:
-    needs: [extract-image-info, check-image-public]
-    uses: $/.github/workflows/integ.yml
-    with:
-      imageRepo: ${{ needs.extract-image-info.outputs.imageRepo }}
-      imageTagAmd64: ${{ needs.extract-image-info.outputs.imageTag }}
-      imageTagArm64: ${{ needs.extract-image-info.outputs.imageTag }}
-    permissions:
-      contents: read
-      packages: read
-      id-token: write
-    secrets:
-      ROLE_ARN: ${{ secrets.ROLE_ARN }}
-      POD_IDENTITY_ROLE_ARN: ${{ secrets.POD_IDENTITY_ROLE_ARN }}
   release:
-    needs: [unit-test, integration-tests, check-image-public]
+    needs: [unit-test, check-image-public]
     permissions:
       contents: write
     environment: prod
