@@ -1,7 +1,7 @@
 image:
   repository: public.ecr.aws/f0o0b4v0/ascp-forktest
   pullPolicy: IfNotPresent
-  tag: 3.2.2
+  tag: 3.2.3
 
 awsRegion: ""
 nameOverride: ""
