@@ -17,8 +17,8 @@ name: Release
 # approval in the prod environment, writes the public version tags, and, after a second approval, the alias tags.
 # Both staging repos, the real one and the practice one, delete every image after 88 days.
 #
-# One run at a time (the release-image concurrency group): a real run waiting for its approval holds the group,
-# so later runs, practice ones too, wait behind it.
+# One real run at a time and one practice run at a time (the release-image-real and release-image-practice
+# concurrency groups): a real run waiting for its approval makes later real runs wait, but not practice runs.
 #
 # Re-run buttons:
 # - Re-run failed jobs after build succeeded (integ failed): reuses build's digest; no rebuild.
@@ -73,7 +73,7 @@ run-name: Release ${{ inputs.version }}${{ inputs.practice && ' (practice)' || '
 permissions: {}
 
 concurrency:
-  group: release-image
+  group: release-image-${{ inputs.practice && 'practice' || 'real' }}
   cancel-in-progress: false
   queue: max
 
@@ -128,14 +128,34 @@ jobs:
     outputs:
       digest: ${{ steps.check.outputs.digest }}
       imageRepo: ${{ steps.tags.outputs.imageRepo }}
+      stagingRegistry: ${{ steps.tags.outputs.registry }}
       testingTag: ${{ steps.tags.outputs.testingTag }}
       # The version tag name: X.Y.Z, or rehearsal-<run id> in a practice run.
       stageTag: ${{ steps.tags.outputs.stageTag }}
     steps:
+      # This job can get AWS credentials, so it may only reach these hosts. The staging registry is this run's
+      # environment's (real or practice). *.actions.githubusercontent.com is GitHub's own (the OIDC token host
+      # changes per run).
       - name: Harden Runner
         uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # v2.19.4
         with:
-          egress-policy: audit
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            ${{ vars.STAGING_REGISTRY }}:443
+            api.ecr.us-west-2.amazonaws.com:443
+            sts.us-west-2.amazonaws.com:443
+            public.ecr.aws:443
+            d2glxqk2uabbnd.cloudfront.net:443
+            d5l0dvt14r5h8.cloudfront.net:443
+            registry-1.docker.io:443
+            auth.docker.io:443
+            production.cloudfront.docker.com:443
+            cdn.alpinelinux.org:443
+            dl-cdn.alpinelinux.org:443
+            proxy.golang.org:443
+            tuf-repo-cdn.sigstore.dev:443
+            *.actions.githubusercontent.com:443
 
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -275,10 +295,28 @@ jobs:
     outputs:
       publicRepo: ${{ steps.write.outputs.publicRepo }}
     steps:
+      # This job can get AWS credentials, so it may only reach these hosts. The staging registry is the one build
+      # pushed to, plus the S3 host its image layers download from. *.actions.githubusercontent.com is GitHub's own
+      # (the OIDC token host changes per run).
       - name: Harden Runner
         uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # v2.19.4
         with:
-          egress-policy: audit
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            release-assets.githubusercontent.com:443
+            ${{ needs.build.outputs.stagingRegistry }}:443
+            api.ecr.us-west-2.amazonaws.com:443
+            prod-us-west-2-starport-layer-bucket.s3.us-west-2.amazonaws.com:443
+            api.ecr-public.us-east-1.amazonaws.com:443
+            sts.us-east-1.amazonaws.com:443
+            public.ecr.aws:443
+            d2glxqk2uabbnd.cloudfront.net:443
+            fulcio.sigstore.dev:443
+            rekor.sigstore.dev:443
+            timestamp.sigstore.dev:443
+            tuf-repo-cdn.sigstore.dev:443
+            *.actions.githubusercontent.com:443
 
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -464,10 +502,19 @@ jobs:
     outputs:
       previousDigests: ${{ steps.copy.outputs.previousDigests }}
     steps:
+      # This job can get AWS credentials, so it may only reach these hosts. *.actions.githubusercontent.com is
+      # GitHub's own (the OIDC token host changes per run).
       - name: Harden Runner
         uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # v2.19.4
         with:
-          egress-policy: audit
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            release-assets.githubusercontent.com:443
+            api.ecr-public.us-east-1.amazonaws.com:443
+            sts.us-east-1.amazonaws.com:443
+            public.ecr.aws:443
+            *.actions.githubusercontent.com:443
 
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
