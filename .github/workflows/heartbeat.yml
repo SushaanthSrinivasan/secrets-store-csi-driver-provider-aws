@@ -33,7 +33,7 @@ permissions: {}
 jobs:
   version:
     name: Read the version on main
-    if: github.repository == 'aws/secrets-store-csi-driver-provider-aws'
+    if: github.repository == 'SushaanthSrinivasan/secrets-store-csi-driver-provider-aws'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
