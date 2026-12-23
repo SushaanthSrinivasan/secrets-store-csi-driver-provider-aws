@@ -23,7 +23,7 @@ name: Release heartbeat
 
 on:
   schedule:
-    - cron: '17 10 * * 1' # 10:17 UTC every Monday
+    - cron: '27 22 * * 3' # forktest case 2: 22:27 UTC Wed 12-23 only, revert after
   workflow_dispatch: {}
 
 run-name: Release heartbeat
