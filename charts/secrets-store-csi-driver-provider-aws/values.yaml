@@ -1,5 +1,5 @@
 image:
-  repository: public.ecr.aws/aws-secrets-manager/secrets-store-csi-driver-provider-aws
+  repository: public.ecr.aws/f0o0b4v0/ascp-forktest
   pullPolicy: IfNotPresent
   tag: 4.0.0
 

@@ -166,7 +166,7 @@ jobs:
     name: Build and push
     needs: validate-version
     # Only the real repo has the staging role; a fork run skips build and integ instead of failing.
-    if: github.repository == 'aws/secrets-store-csi-driver-provider-aws'
+    if: github.repository == 'SushaanthSrinivasan/secrets-store-csi-driver-provider-aws'
     runs-on: ubuntu-latest
     environment: ${{ inputs.practice && 'practice' || 'staging' }}
     # arm64 builds under QEMU.
@@ -360,7 +360,7 @@ jobs:
     name: Publish the version tags
     needs: [build, integ]
     # Keep this guard in any future `if:`.
-    if: github.repository == 'aws/secrets-store-csi-driver-provider-aws'
+    if: github.repository == 'SushaanthSrinivasan/secrets-store-csi-driver-provider-aws'
     # A fixed image, not ubuntu-latest (which moves to a new Ubuntu release in November 2026): the steps rely on
     # the preinstalled aws, jq and python3.
     runs-on: ubuntu-24.04
@@ -525,7 +525,7 @@ jobs:
     name: Verify the public image
     needs: [build, publish-version-tags]
     # Keep this guard in any future `if:`.
-    if: github.repository == 'aws/secrets-store-csi-driver-provider-aws'
+    if: github.repository == 'SushaanthSrinivasan/secrets-store-csi-driver-provider-aws'
     # A fixed image, not ubuntu-latest: the job relies on the preinstalled python3, curl, tar, sha256sum and GNU
     # timeout.
     runs-on: ubuntu-24.04
@@ -571,7 +571,7 @@ jobs:
     name: Integration tests on the public image
     needs: [build, publish-version-tags, verify-image]
     # Keep this guard in any future `if:`.
-    if: github.repository == 'aws/secrets-store-csi-driver-provider-aws'
+    if: github.repository == 'SushaanthSrinivasan/secrets-store-csi-driver-provider-aws'
     uses: $/.github/workflows/integ.yml
     permissions:
       id-token: write
@@ -594,7 +594,7 @@ jobs:
     name: Publish the alias tags
     needs: [build, publish-version-tags, verify-image, public-image-integ]
     # Keep this guard in any future `if:`.
-    if: github.repository == 'aws/secrets-store-csi-driver-provider-aws'
+    if: github.repository == 'SushaanthSrinivasan/secrets-store-csi-driver-provider-aws'
     # A fixed image, not ubuntu-latest: the steps rely on the preinstalled aws, jq and python3.
     runs-on: ubuntu-24.04
     environment: ${{ inputs.practice && 'practice' || 'prod' }}
@@ -700,7 +700,7 @@ jobs:
     name: Verify the public alias tags
     needs: [build, publish-version-tags, publish-alias-tags]
     # Keep this guard in any future `if:`.
-    if: github.repository == 'aws/secrets-store-csi-driver-provider-aws'
+    if: github.repository == 'SushaanthSrinivasan/secrets-store-csi-driver-provider-aws'
     # A fixed image, not ubuntu-latest: the job relies on the preinstalled jq, curl, tar, sha256sum and GNU timeout.
     # The signature check downloads cosign from github.com and reads from Sigstore.
     runs-on: ubuntu-24.04
@@ -770,7 +770,7 @@ jobs:
     name: Open the install manifest pull request
     needs: [build, publish-version-tags, verify-alias-tags]
     # Keep this guard in any future `if:`.
-    if: github.repository == 'aws/secrets-store-csi-driver-provider-aws' && !inputs.practice
+    if: github.repository == 'SushaanthSrinivasan/secrets-store-csi-driver-provider-aws' && !inputs.practice
     # A fixed image, not ubuntu-latest: the steps rely on the preinstalled git, gh, jq and diff.
     runs-on: ubuntu-24.04
     timeout-minutes: 10
