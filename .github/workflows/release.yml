@@ -131,7 +131,7 @@ jobs:
       - name: Check what started the run
         run: |
           echo "started by $WORKFLOW_REF ($EVENT_NAME); this job is in $JOB_WORKFLOW_REF"
-          ours=aws/secrets-store-csi-driver-provider-aws/.github/workflows
+          ours=SushaanthSrinivasan/secrets-store-csi-driver-provider-aws/.github/workflows
           if [[ "$EVENT_NAME" == workflow_dispatch && "$WORKFLOW_REF" == "$ours/release.yml@refs/heads/main" ]]; then
             exit 0
           fi
