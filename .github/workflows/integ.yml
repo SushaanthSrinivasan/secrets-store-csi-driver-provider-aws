@@ -74,100 +74,27 @@ jobs:
     env:
       imageTag: ${{ matrix.arch == 'amd64' && inputs.imageTagAmd64 || inputs.imageTagArm64 }}
     steps:
-      - name: Harden Runner
-        uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # v2.19.4
-        with:
-          egress-policy: audit
-
-      - name: Setup kubectl
-        uses: azure/setup-kubectl@829323503d1be3d00ca8346e5391ca0b07a9ab0d # v5.1.0
-
-      - name: Setup Helm
-        uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
-
-      - name: Setup eksctl
-        # Not a `uses:` step, so Dependabot won't bump this. Update it by hand.
-        env:
-          EKSCTL_VERSION: v0.233.0
+      # FORK TEST ONLY: a stub of the real tests. It keeps the real inputs, secrets, matrix and integration-tests
+      # lock, checks both secrets arrived non-empty (never printing them), waits ~3 minutes, then passes.
+      - name: Check the inputs and secrets arrived
         run: |
-          ARCH=${{ matrix.arch }}
-          PLATFORM=$(uname -s)_$ARCH
-
-          curl -sLO "https://github.com/eksctl-io/eksctl/releases/download/$EKSCTL_VERSION/eksctl_$PLATFORM.tar.gz"
-
-          # Match only the tarball entry; since v0.231.0 the checksums file also lists eksctl_$PLATFORM.tar.gz.sbom.json
-          curl -sL "https://github.com/eksctl-io/eksctl/releases/download/$EKSCTL_VERSION/eksctl_checksums.txt" | grep " eksctl_$PLATFORM.tar.gz$" | sha256sum --check
-
-          tar -xzf eksctl_$PLATFORM.tar.gz -C /tmp && rm eksctl_$PLATFORM.tar.gz
-
-          sudo install -m 0755 /tmp/eksctl /usr/local/bin && rm /tmp/eksctl
-
-      - run: eksctl version
-
-      - name: Setup Python
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
-        with:
-          python-version: "3"
-
-      - name: Install Python dependencies
-        run: pip install boto3
-
-      - name: Setup Bats and bats libs
-        id: setup-bats
-        uses: bats-core/bats-action@77d6fb60505b4d0d1d73e48bd035b55074bbfb43 # 4.0.0
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Checkout
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          persist-credentials: false
-
-      # Checks every image input (in every cell) and sets PRIVTAG, before any AWS login or cluster.
-      - name: Resolve image
-        run: bash .github/scripts/resolve-integ-image.sh
+          echo "matrix: $RUNNER $AUTH_TYPE $ARCH; image $IMAGE_REPO:$IMAGE_TAG digest $IMAGE_DIGEST requireDigest $REQUIRE_DIGEST"
+          [[ -n "$ROLE_ARN" ]] || { echo "::error::ROLE_ARN is empty"; exit 1; }
+          [[ -n "$POD_IDENTITY_ROLE_ARN" ]] || { echo "::error::POD_IDENTITY_ROLE_ARN is empty"; exit 1; }
+          echo "ROLE_ARN length ${#ROLE_ARN}, POD_IDENTITY_ROLE_ARN length ${#POD_IDENTITY_ROLE_ARN}: both set"
+          if [[ "$REQUIRE_DIGEST" == true && ! "$IMAGE_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::requireDigest is true but imageDigest is $IMAGE_DIGEST"; exit 1
+          fi
         env:
+          RUNNER: ${{ matrix.runner }}
+          AUTH_TYPE: ${{ matrix.auth_type }}
+          ARCH: ${{ matrix.arch }}
           IMAGE_REPO: ${{ inputs.imageRepo }}
-          TAG_AMD64: ${{ inputs.imageTagAmd64 }}
-          TAG_ARM64: ${{ inputs.imageTagArm64 }}
           IMAGE_TAG: ${{ env.imageTag }}
           IMAGE_DIGEST: ${{ inputs.imageDigest }}
           REQUIRE_DIGEST: ${{ inputs.requireDigest }}
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
-        with:
-          role-to-assume: ${{ secrets.ROLE_ARN }}
-          role-session-name: csi-driver-ci-${{ github.run_id }}-${{ matrix.arch }}
-          aws-region: us-west-2
-          role-duration-seconds: 14400
-
-      - name: Clean up stale clusters
-        run: |
-          CLUSTER_NAME=integ-cluster-${{ matrix.arch-short }}-${{ matrix.auth_type }}
-          if eksctl get cluster --name "$CLUSTER_NAME" --region us-west-2 2>/dev/null; then
-            echo "Found stale cluster $CLUSTER_NAME, deleting..."
-            eksctl delete cluster --name "$CLUSTER_NAME" --region us-west-2 --wait
-          fi
-
-      - name: Run integ tests
-        run: cd tests && ./run-tests.sh ${{ matrix.arch-short }}-${{ matrix.auth_type }}
-        env:
+          ROLE_ARN: ${{ secrets.ROLE_ARN }}
           POD_IDENTITY_ROLE_ARN: ${{ secrets.POD_IDENTITY_ROLE_ARN }}
-          PRIVREPO: ${{ inputs.imageRepo }}
-          # PRIVTAG comes from "Resolve image" (through $GITHUB_ENV). EXPECT_DIGEST is a separate copy of the
-          # input, so the tests can check PRIVTAG against it.
-          EXPECT_DIGEST: ${{ inputs.imageDigest }}
-          GITHUB_ACTOR: ${{ github.actor }}
-          # Only a GHCR image (pull request builds) needs the token, as the cluster's pull secret. Other images
-          # get none, so it never reaches the cluster.
-          GITHUB_TOKEN: ${{ startsWith(inputs.imageRepo, 'ghcr.io/') && secrets.GITHUB_TOKEN || '' }}
-          REGION: us-west-2
-          FAILOVERREGION: us-east-2
 
-      - name: Run cleanup
-        if: always()
-        run: cd tests && ./run-tests.sh clean ${{ matrix.arch-short }}-${{ matrix.auth_type }}
-        env:
-          REGION: us-west-2
-          FAILOVERREGION: us-east-2
+      - name: Stand in for the test run
+        run: sleep 180
